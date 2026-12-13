@@ -9,6 +9,13 @@
 Get it from <a href="https://github.com/MatthieuTinnes/KTLauncher/releases">Releases</a>.
 </p>
 
+<p align="center">
+  <img src="fastlane/metadata/android/en-US/images/tvScreenshots/1.png" width="49%" alt="Home screen: app banners in categories, shown as rows and as a grid" />
+  <img src="fastlane/metadata/android/en-US/images/tvScreenshots/2.png" width="49%" alt="Settings of a category: name, sort, type and number of columns" />
+  <img src="fastlane/metadata/android/en-US/images/tvScreenshots/3.png" width="49%" alt="App panel: open, reorder, hide, remove from the category, app info, uninstall" />
+  <img src="fastlane/metadata/android/en-US/images/tvScreenshots/5.png" width="49%" alt="Wallpaper: the gradients of the launcher" />
+</p>
+
 ## Features
 
 - No ads, no account, no trackers
@@ -73,8 +80,6 @@ its own wallpaper. Picking an image requires a file explorer on the device.
 
 ### Online photos
 
-No API key is needed:
-
 - **Random**: one of the
   [Bing pictures of the day](https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8) of
   the last 8 days, a [picture of the day](https://commons.wikimedia.org/wiki/Commons:Picture_of_the_day)
@@ -124,6 +129,15 @@ $env:JAVA_HOME = "<path to Android Studio>\jbr"
 
 The database and repository tests run on the JVM with Robolectric.
 
+The store screenshots and feature graphic in `fastlane/metadata/android/*/images/` are generated
+from the real screens by a separate Robolectric test, excluded from `test`:
+
+```bash
+./gradlew :app:testDebugUnitTest -PstoreScreenshots
+```
+
+See [docs/store-screenshots.md](docs/store-screenshots.md).
+
 ## Project structure
 
 ```
@@ -160,3 +174,8 @@ KTLauncher is free software, licensed under the
   KTLauncher is ported from, its design, gradients and wallpaper icons.
 - **[Wikimedia Commons](https://commons.wikimedia.org)** and **[Bing](https://www.bing.com)**: online
   wallpaper photos, credited to their authors.
+- **[Manrope](https://github.com/google/fonts/tree/main/ofl/manrope)**: used only in the store
+  screenshots, licensed under the
+  [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/).
+- **[Roborazzi](https://github.com/takahirom/roborazzi)** with Robolectric: generates the store
+  screenshots from the app's real screens (see [docs/store-screenshots.md](docs/store-screenshots.md)).
