@@ -14,7 +14,9 @@ import app.matthieu.ktlauncher.data.DefaultCategoryNames
 import app.matthieu.ktlauncher.data.WallpaperRepository
 import app.matthieu.ktlauncher.data.local.LauncherDatabase
 import app.matthieu.ktlauncher.data.local.SettingsStore
-import app.matthieu.ktlauncher.data.remote.UnsplashClient
+import app.matthieu.ktlauncher.data.remote.BingClient
+import app.matthieu.ktlauncher.data.remote.Http
+import app.matthieu.ktlauncher.data.remote.WikimediaClient
 import app.matthieu.ktlauncher.data.system.SystemApps
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +40,9 @@ class AppContainer(context: Context) {
 
     val systemApps = SystemApps(context)
     val settingsStore = SettingsStore(context)
-    val unsplashClient = UnsplashClient(BuildConfig.UNSPLASH_ACCESS_KEY)
+
+    /** Wikimedia asks clients to name themselves and say where to reach their authors. */
+    private val http = Http("KTLauncher/${BuildConfig.VERSION_NAME} (https://github.com/MatthieuTinnes/KTLauncher)")
 
     val appsRepository = AppsRepository(
         database = LauncherDatabase(context),
@@ -49,7 +53,13 @@ class AppContainer(context: Context) {
         ),
     )
 
-    val wallpaperRepository = WallpaperRepository(context, settingsStore, unsplashClient)
+    val wallpaperRepository = WallpaperRepository(
+        context = context,
+        settings = settingsStore,
+        http = http,
+        bing = BingClient(http),
+        wikimedia = WikimediaClient(http),
+    )
 
     private var started = false
 

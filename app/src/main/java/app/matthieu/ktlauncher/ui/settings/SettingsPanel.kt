@@ -46,7 +46,7 @@ sealed interface SettingsRoute {
     data class Category(val id: Long) : SettingsRoute
     data object Wallpaper : SettingsRoute
     data object Gradient : SettingsRoute
-    data object Unsplash : SettingsRoute
+    data object OnlinePhotos : SettingsRoute
 }
 
 /** Navigation inside the panel: pages are pushed, Back pops them, then closes the panel. */
@@ -78,7 +78,7 @@ fun SettingsPanel(initialRoute: SettingsRoute, onDismiss: () -> Unit) {
                 is SettingsRoute.Category -> CategoryPage(route.id, navigator)
                 SettingsRoute.Wallpaper -> WallpaperPage(navigator)
                 SettingsRoute.Gradient -> GradientPage()
-                SettingsRoute.Unsplash -> UnsplashPage()
+                SettingsRoute.OnlinePhotos -> OnlinePhotosPage()
             }
         }
     }

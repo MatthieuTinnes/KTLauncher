@@ -11,21 +11,22 @@ Get it from <a href="https://github.com/MatthieuTinnes/KTLauncher/releases">Rele
 
 ## Features
 
-- [x] No ads, no account, no trackers
-- [x] Customizable categories, shown as a row or as a grid (row height, number of columns)
-- [x] Alphabetical or manual order of the apps, reorder apps with the remote
-- [x] Reorder, rename and delete categories
-- [x] Support for non-TV (sideloaded) apps
-- [x] Hide apps
-- [x] Wallpapers: gradients, an image from the device, or Unsplash photos
-- [x] Open "Android Settings", "App info", uninstall an app
-- [x] Clock, 12 or 24-hour format
-- [x] Highlight animation of the selected app
-- [x] Back on the home screen starts the screensaver when KTLauncher is the home app
-- [x] English and French
+- No ads, no account, no trackers
+- Customizable categories, shown as a row or as a grid (row height, number of columns)
+- Alphabetical or manual order of the apps, reorder apps with the remote
+- Reorder, rename and delete categories
+- Support for non-TV (sideloaded) apps
+- Hide apps
+- Wallpapers: gradients, an image from the device, or online photos (Bing, Wikimedia Commons)
+- Open "Android Settings", "App info", uninstall an app
+- Clock, 12 or 24-hour format
+- Highlight animation of the selected app
+- Back on the home screen starts the screensaver when KTLauncher is the home app
+- English and French
 
-Compared to FLauncher, KTLauncher drops Firebase (Analytics, Crashlytics, Remote Config): the
-Unsplash wallpapers are enabled at build time with an access key instead (see [Unsplash](#unsplash)).
+Compared to FLauncher, KTLauncher drops Firebase (Analytics, Crashlytics, Remote Config), and
+replaces Unsplash, which needs an API key, with Bing and Wikimedia Commons, which don't (see
+[Online photos](#online-photos)).
 
 ## Set KTLauncher as default launcher
 
@@ -70,17 +71,20 @@ default launcher is disabled. As a workaround, remap it with Button Mapper.
 Because Android's `WallpaperManager` is not available on some Android TV devices, KTLauncher keeps
 its own wallpaper. Picking an image requires a file explorer on the device.
 
-### Unsplash
+### Online photos
 
-The Unsplash source is only shown when the APK is built with an
-[Unsplash access key](https://unsplash.com/developers), given by the `UNSPLASH_ACCESS_KEY`
-environment variable or the `unsplashAccessKey` Gradle property:
+No API key is needed:
 
-```bash
-UNSPLASH_ACCESS_KEY=xxxx ./gradlew assembleRelease
-```
+- **Random**: one of the
+  [Bing pictures of the day](https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=8) of
+  the last 8 days, a [picture of the day](https://commons.wikimedia.org/wiki/Commons:Picture_of_the_day)
+  of Wikimedia Commons since 2010, or a
+  [featured picture](https://commons.wikimedia.org/wiki/Commons:Featured_pictures) of a topic.
+- **Search**: the featured and quality images of Wikimedia Commons (search in English).
 
-The Release workflow passes the `UNSPLASH_ACCESS_KEY` repository secret when it is set.
+Only landscape images at least 1920 pixels wide are kept. The photo's author and licence are
+credited on the wallpaper page, with a link to its page. Bing's pictures are copyrighted: Bing
+offers them as wallpapers, but does not license them for anything else.
 
 ## Tech stack
 
@@ -89,7 +93,7 @@ The Release workflow passes the `UNSPLASH_ACCESS_KEY` repository secret when it 
 - **SQLite** (`SQLiteOpenHelper`) for the apps and categories, with FLauncher's schema
 - **DataStore Preferences** for the settings
 - **LauncherApps** callbacks to follow installed, updated and removed apps
-- **OkHttp** + **kotlinx.serialization** for the Unsplash API
+- **OkHttp** + **kotlinx.serialization** for the Bing and Wikimedia Commons APIs
 - minSdk 26 · targetSdk 37 · compileSdk 37
 
 ## Requirements
@@ -126,7 +130,7 @@ The database and repository tests run on the JVM with Robolectric.
 app/src/main/java/app/matthieu/ktlauncher/
 ├── data/          AppsRepository, WallpaperRepository, gradients, models (model/),
 │                  SQLite database and settings store (local/), installed apps (system/),
-│                  Unsplash client (remote/)
+│                  Bing and Wikimedia Commons clients (remote/)
 └── ui/            Compose screens and LauncherViewModel
     ├── home/          Home screen, categories (row and grid), app cards
     ├── settings/      Settings panel and its pages
@@ -154,5 +158,5 @@ KTLauncher is free software, licensed under the
 
 - **[FLauncher](https://gitlab.com/flauncher/flauncher)** by Étienne Fesser: the Flutter launcher
   KTLauncher is ported from, its design, gradients and wallpaper icons.
-- Logo by Katie @fureturoe, design by @FXCostanzo, from FLauncher.
-- **[Unsplash](https://unsplash.com)**: optional wallpaper photos, credited to their authors.
+- **[Wikimedia Commons](https://commons.wikimedia.org)** and **[Bing](https://www.bing.com)**: online
+  wallpaper photos, credited to their authors.

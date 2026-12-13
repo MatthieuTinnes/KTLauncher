@@ -1,6 +1,6 @@
 KTLauncher is an open-source alternative home screen for Android TV, a native Kotlin port of FLauncher.
 
-No ads, no account, no trackers: the launcher only talks to the internet when you pick an Unsplash wallpaper.
+No ads, no account, no trackers: the launcher only talks to the internet when you pick an online wallpaper.
 
 CATEGORIES
 Group your apps in categories, shown as a horizontal row or as a grid. Choose the row height or the number of columns, sort each category alphabetically or by hand, and reorder the categories themselves. On the first launch, TV apps and phone-only apps get a category each.
@@ -9,7 +9,7 @@ YOUR APPS
 TV apps and apps made for phones (sideloaded) are both supported. Hold the OK button on an app to open it, move it inside its category, hide it, remove it from a category, open its system info or uninstall it. Hidden apps stay available from the settings.
 
 WALLPAPERS
-Pick a gradient, an image from your device (a file explorer is needed), or a photo from Unsplash when the build includes an Unsplash access key.
+Pick a gradient, an image from your device (a file explorer is needed), or an online photo: Bing or Wikimedia Commons picture of the day, a featured picture of a topic, or a search on Wikimedia Commons.
 
 AND ALSO
 Clock in 12 or 24-hour format, highlight animation of the selected app, quick access to the Android settings. Back on the home screen starts the screensaver when KTLauncher is your home app. English and French.

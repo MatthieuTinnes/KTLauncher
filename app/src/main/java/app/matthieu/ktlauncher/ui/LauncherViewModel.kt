@@ -23,7 +23,7 @@ import app.matthieu.ktlauncher.data.model.App
 import app.matthieu.ktlauncher.data.model.Category
 import app.matthieu.ktlauncher.data.model.CategorySort
 import app.matthieu.ktlauncher.data.model.CategoryType
-import app.matthieu.ktlauncher.data.remote.Photo
+import app.matthieu.ktlauncher.data.remote.CommonsPhoto
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -40,7 +40,6 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
     val settings: StateFlow<LauncherSettings> =
         settingsStore.settings.stateIn(viewModelScope, SharingStarted.Eagerly, LauncherSettings())
     val wallpaper: StateFlow<Bitmap?> = wallpapers.wallpaper
-    val unsplashEnabled: Boolean get() = wallpapers.unsplashEnabled
 
     // region System
 
@@ -84,10 +83,12 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
     fun setGradient(gradient: LauncherGradient) = launchAction { wallpapers.setGradient(gradient) }
 
     suspend fun setWallpaperFromUri(uri: Uri) = wallpapers.setFromUri(uri)
-    suspend fun randomFromUnsplash(query: String) = wallpapers.randomFromUnsplash(query)
-    suspend fun searchFromUnsplash(query: String): List<Photo> = wallpapers.searchFromUnsplash(query)
-    suspend fun setFromUnsplash(photo: Photo) = wallpapers.setFromUnsplash(photo)
-    suspend fun unsplashThumbnail(photo: Photo): Bitmap? = wallpapers.thumbnail(photo)
+    suspend fun randomFromBing() = wallpapers.randomFromBing()
+    suspend fun randomPictureOfTheDay() = wallpapers.randomPictureOfTheDay()
+    suspend fun randomFromCommons(topic: String) = wallpapers.randomFromCommons(topic)
+    suspend fun searchCommons(query: String): List<CommonsPhoto> = wallpapers.searchCommons(query)
+    suspend fun setFromCommons(photo: CommonsPhoto) = wallpapers.setFromCommons(photo)
+    suspend fun commonsThumbnail(photo: CommonsPhoto): Bitmap? = wallpapers.thumbnail(photo)
 
     // endregion
 

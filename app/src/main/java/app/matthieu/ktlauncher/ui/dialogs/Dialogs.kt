@@ -184,7 +184,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
     }
 }
 
-/** Shows a web page full screen (the Unsplash profile of a wallpaper's author). */
+/** Shows a web page full screen (the page crediting the photo used as wallpaper). */
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun WebPageDialog(url: String, onDismiss: () -> Unit) {

@@ -32,8 +32,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Gradient
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Sync
+import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.automirrored.outlined.InsertDriveFile
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -67,7 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.matthieu.ktlauncher.R
 import app.matthieu.ktlauncher.data.Gradients
-import app.matthieu.ktlauncher.data.remote.Photo
+import app.matthieu.ktlauncher.data.remote.CommonsPhoto
 import app.matthieu.ktlauncher.ui.LocalLauncher
 import app.matthieu.ktlauncher.ui.components.FocusableSurface
 import app.matthieu.ktlauncher.ui.components.PanelButton
@@ -82,7 +85,7 @@ import kotlinx.coroutines.launch
 private const val TAG = "WallpaperPages"
 private val CardShape = RoundedCornerShape(4.dp)
 
-/** Wallpaper sources: Unsplash (when configured), a gradient, or an image file. */
+/** Wallpaper sources: online photos, a gradient, or an image file. */
 @Composable
 fun WallpaperPage(navigator: SettingsNavigator) {
     val launcher = LocalLauncher.current
@@ -107,25 +110,16 @@ fun WallpaperPage(navigator: SettingsNavigator) {
 
     Column(Modifier.fillMaxSize()) {
         PanelTitle(stringResource(R.string.wallpaper))
-        if (launcher.unsplashEnabled) {
-            FocusableSurface(
-                onClick = { navigator.push(SettingsRoute.Unsplash) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .focusRequester(rememberInitialFocus()),
-            ) {
-                Row(Modifier.padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.unsplash_logo), contentDescription = null, modifier = Modifier.size(24.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.unsplash), style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
+        PanelButton(
+            Icons.Outlined.Image,
+            stringResource(R.string.online_photos),
+            onClick = { navigator.push(SettingsRoute.OnlinePhotos) },
+            modifier = Modifier.focusRequester(rememberInitialFocus()),
+        )
         PanelButton(
             Icons.Default.Gradient,
             stringResource(R.string.gradient),
             onClick = { navigator.push(SettingsRoute.Gradient) },
-            modifier = if (!launcher.unsplashEnabled) Modifier.focusRequester(rememberInitialFocus()) else Modifier,
         )
         PanelButton(
             Icons.AutoMirrored.Outlined.InsertDriveFile,
@@ -139,11 +133,13 @@ fun WallpaperPage(navigator: SettingsNavigator) {
             },
         )
         Spacer(Modifier.weight(1f))
-        settings.unsplashAuthor?.let { author ->
-            FocusableSurface(onClick = { authorPage = author.link }, modifier = Modifier.fillMaxWidth()) {
+        settings.photoCredit?.let { credit ->
+            FocusableSurface(onClick = { authorPage = credit.link }, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    stringResource(R.string.photo_by, author.username),
+                    stringResource(R.string.photo_credit, credit.text),
                     style = MaterialTheme.typography.bodySmall,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(8.dp),
                 )
             }
@@ -196,27 +192,31 @@ fun GradientPage() {
     }
 }
 
+/** A topic of featured pictures of Wikimedia Commons; the query is an English search. */
 private data class RandomTopic(val label: Int, val query: String, val icon: Int)
 
 private val RANDOM_TOPICS = listOf(
-    RandomTopic(R.string.unsplash_landscape, "landscape", R.drawable.unsplash_landscape),
-    RandomTopic(R.string.unsplash_abstract, "abstract", R.drawable.unsplash_abstract),
-    RandomTopic(R.string.unsplash_minimal, "minimal", R.drawable.unsplash_minimal),
-    RandomTopic(R.string.unsplash_texture, "texture", R.drawable.unsplash_texture),
-    RandomTopic(R.string.unsplash_architecture, "architecture", R.drawable.unsplash_architecture),
-    RandomTopic(R.string.unsplash_plant, "plant", R.drawable.unsplash_plant),
-    RandomTopic(R.string.unsplash_technology, "technology", R.drawable.unsplash_technology),
-    RandomTopic(R.string.unsplash_animal, "animal", R.drawable.unsplash_animal),
-    RandomTopic(R.string.unsplash_colorful, "colorful", R.drawable.unsplash_colorful),
-    RandomTopic(R.string.unsplash_space, "space", R.drawable.unsplash_space),
+    RandomTopic(R.string.topic_landscape, "landscape", R.drawable.topic_landscape),
+    RandomTopic(R.string.topic_abstract, "abstract", R.drawable.topic_abstract),
+    RandomTopic(R.string.topic_minimal, "minimalism", R.drawable.topic_minimal),
+    RandomTopic(R.string.topic_texture, "texture", R.drawable.topic_texture),
+    RandomTopic(R.string.topic_architecture, "architecture", R.drawable.topic_architecture),
+    RandomTopic(R.string.topic_plant, "plant", R.drawable.topic_plant),
+    RandomTopic(R.string.topic_technology, "technology", R.drawable.topic_technology),
+    RandomTopic(R.string.topic_animal, "animal", R.drawable.topic_animal),
+    RandomTopic(R.string.topic_colorful, "colorful", R.drawable.topic_colorful),
+    RandomTopic(R.string.topic_space, "astronomy", R.drawable.topic_space),
 )
 
-/** Unsplash wallpapers: a random photo of a topic, or a search. */
+/**
+ * Online photos, none of them needing an API key: a random picture of the day (Bing or Wikimedia
+ * Commons) or featured picture of a topic, or a search on Wikimedia Commons.
+ */
 @Composable
-fun UnsplashPage() {
+fun OnlinePhotosPage() {
     var tabIndex by rememberSaveable { mutableIntStateOf(0) }
     Column {
-        PanelTitle(stringResource(R.string.unsplash))
+        PanelTitle(stringResource(R.string.online_photos))
         SecondaryTabRow(selectedTabIndex = tabIndex, containerColor = Color.Transparent, contentColor = Color.White) {
             Tab(
                 selected = tabIndex == 0,
@@ -236,9 +236,9 @@ fun UnsplashPage() {
     }
 }
 
-/** Runs one Unsplash call at a time and reports failures; returns the key being processed. */
+/** Runs one download at a time and reports failures; returns the key being processed. */
 @Composable
-private fun rememberUnsplashRunner(): Pair<String?, (String, suspend () -> Unit) -> Unit> {
+private fun rememberPhotoRunner(): Pair<String?, (String, suspend () -> Unit) -> Unit> {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf<String?>(null) }
@@ -251,8 +251,8 @@ private fun rememberUnsplashRunner(): Pair<String?, (String, suspend () -> Unit)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    Log.w(TAG, "Unsplash request failed", e)
-                    Toast.makeText(context, R.string.unsplash_error, Toast.LENGTH_LONG).show()
+                    Log.w(TAG, "Online photo request failed", e)
+                    Toast.makeText(context, R.string.online_photos_error, Toast.LENGTH_LONG).show()
                 } finally {
                     busy = null
                 }
@@ -265,59 +265,80 @@ private fun rememberUnsplashRunner(): Pair<String?, (String, suspend () -> Unit)
 @Composable
 private fun RandomTab() {
     val launcher = LocalLauncher.current
-    val (busy, run) = rememberUnsplashRunner()
+    val (busy, run) = rememberPhotoRunner()
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        itemsIndexed(RANDOM_TOPICS, key = { _, topic -> topic.query }) { index, topic ->
-            FocusableSurface(
-                onClick = { run(topic.query) { launcher.randomFromUnsplash("${topic.query} wallpaper") } },
-                focusedBorder = true,
-                color = Swatch.S300,
-                shape = CardShape,
-                modifier = Modifier
-                    .aspectRatio(16f / 9f)
-                    .then(if (index == 0) Modifier.focusRequester(rememberInitialFocus()) else Modifier),
-            ) {
-                Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(topic.icon), contentDescription = null, modifier = Modifier.size(32.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(topic.label),
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (busy == topic.query) {
-                    CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
-                }
-            }
+        item(key = BING_KEY) {
+            RandomTile(
+                label = stringResource(R.string.bing_picture_of_the_day),
+                loading = busy == BING_KEY,
+                onClick = { run(BING_KEY) { launcher.randomFromBing() } },
+                modifier = Modifier.focusRequester(rememberInitialFocus()),
+            ) { Icon(Icons.Default.Today, contentDescription = null, modifier = Modifier.size(32.dp)) }
         }
+        item(key = COMMONS_KEY) {
+            RandomTile(
+                label = stringResource(R.string.commons_picture_of_the_day),
+                loading = busy == COMMONS_KEY,
+                onClick = { run(COMMONS_KEY) { launcher.randomPictureOfTheDay() } },
+            ) { Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(32.dp)) }
+        }
+        itemsIndexed(RANDOM_TOPICS, key = { _, topic -> topic.query }) { _, topic ->
+            RandomTile(
+                label = stringResource(topic.label),
+                loading = busy == topic.query,
+                onClick = { run(topic.query) { launcher.randomFromCommons(topic.query) } },
+            ) { Image(painterResource(topic.icon), contentDescription = null, modifier = Modifier.size(32.dp)) }
+        }
+    }
+}
+
+@Composable
+private fun RandomTile(
+    label: String,
+    loading: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    icon: @Composable () -> Unit,
+) {
+    FocusableSurface(
+        onClick = onClick,
+        focusedBorder = true,
+        color = Swatch.S300,
+        shape = CardShape,
+        modifier = modifier.aspectRatio(16f / 9f),
+    ) {
+        Row(Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            icon()
+            Spacer(Modifier.width(8.dp))
+            Text(label, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        if (loading) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
     }
 }
 
 @Composable
 private fun SearchTab() {
     val launcher = LocalLauncher.current
-    val (busy, run) = rememberUnsplashRunner()
+    val (busy, run) = rememberPhotoRunner()
     var query by rememberSaveable { mutableStateOf("") }
-    var results by remember { mutableStateOf<List<Photo>>(emptyList()) }
+    var results by remember { mutableStateOf<List<CommonsPhoto>>(emptyList()) }
 
     Column {
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
-            label = { Text(stringResource(R.string.search)) },
+            label = { Text(stringResource(R.string.search_commons)) },
             singleLine = true,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             keyboardActions = KeyboardActions(
                 onSearch = {
                     if (query.isNotBlank()) {
                         results = emptyList()
-                        run(SEARCH_KEY) { results = launcher.searchFromUnsplash(query) }
+                        run(SEARCH_KEY) { results = launcher.searchCommons(query) }
                     }
                 },
             ),
@@ -334,9 +355,9 @@ private fun SearchTab() {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            itemsIndexed(results, key = { _, photo -> photo.id }) { _, photo ->
-                SearchResult(photo, loading = busy == photo.id) {
-                    run(photo.id) { launcher.setFromUnsplash(photo) }
+            itemsIndexed(results, key = { _, photo -> photo.title }) { _, photo ->
+                SearchResult(photo, loading = busy == photo.title) {
+                    run(photo.title) { launcher.setFromCommons(photo) }
                 }
             }
         }
@@ -344,10 +365,10 @@ private fun SearchTab() {
 }
 
 @Composable
-private fun SearchResult(photo: Photo, loading: Boolean, onClick: () -> Unit) {
+private fun SearchResult(photo: CommonsPhoto, loading: Boolean, onClick: () -> Unit) {
     val launcher = LocalLauncher.current
-    val thumbnail by produceState<android.graphics.Bitmap?>(null, photo.id) {
-        value = runCatching { launcher.unsplashThumbnail(photo) }.getOrNull()
+    val thumbnail by produceState<android.graphics.Bitmap?>(null, photo.title) {
+        value = runCatching { launcher.commonsThumbnail(photo) }.getOrNull()
     }
     FocusableSurface(onClick = onClick, focusedBorder = true, shape = CardShape) {
         Column(Modifier.padding(2.dp)) {
@@ -368,7 +389,7 @@ private fun SearchResult(photo: Photo, loading: Boolean, onClick: () -> Unit) {
                 if (loading) CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
             }
             Text(
-                photo.username,
+                photo.credit.text,
                 style = MaterialTheme.typography.bodySmall,
                 textDecoration = TextDecoration.Underline,
                 maxLines = 1,
@@ -379,4 +400,7 @@ private fun SearchResult(photo: Photo, loading: Boolean, onClick: () -> Unit) {
     }
 }
 
+// Keys of the downloads in progress; topics use their query and search results their title.
 private const val SEARCH_KEY = "\u0000search"
+private const val BING_KEY = "\u0000bing"
+private const val COMMONS_KEY = "\u0000commons"

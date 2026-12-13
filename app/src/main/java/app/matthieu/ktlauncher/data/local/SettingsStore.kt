@@ -7,6 +7,7 @@
 package app.matthieu.ktlauncher.data.local
 
 import android.content.Context
+import app.matthieu.ktlauncher.data.remote.PhotoCredit
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -15,14 +16,12 @@ import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** Author of the Unsplash photo used as wallpaper, credited on the wallpaper page. */
-data class UnsplashAuthor(val username: String, val link: String)
-
 data class LauncherSettings(
     val use24HourTimeFormat: Boolean = true,
     val appHighlightAnimationEnabled: Boolean = true,
     val gradientUuid: String? = null,
-    val unsplashAuthor: UnsplashAuthor? = null,
+    /** Credit of the online photo used as wallpaper, shown on the wallpaper page. */
+    val photoCredit: PhotoCredit? = null,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -30,13 +29,13 @@ private val Context.dataStore by preferencesDataStore(name = "settings")
 class SettingsStore(private val context: Context) {
 
     val settings: Flow<LauncherSettings> = context.dataStore.data.map { prefs ->
-        val username = prefs[UNSPLASH_USERNAME]
-        val link = prefs[UNSPLASH_LINK]
+        val creditText = prefs[PHOTO_CREDIT_TEXT]
+        val creditLink = prefs[PHOTO_CREDIT_LINK]
         LauncherSettings(
             use24HourTimeFormat = prefs[USE_24_HOUR_TIME_FORMAT] ?: true,
             appHighlightAnimationEnabled = prefs[APP_HIGHLIGHT_ANIMATION_ENABLED] ?: true,
             gradientUuid = prefs[GRADIENT_UUID],
-            unsplashAuthor = if (username != null && link != null) UnsplashAuthor(username, link) else null,
+            photoCredit = if (creditText != null && creditLink != null) PhotoCredit(creditText, creditLink) else null,
         )
     }
 
@@ -47,13 +46,16 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setGradientUuid(value: String) = edit { it[GRADIENT_UUID] = value }
 
-    suspend fun setUnsplashAuthor(author: UnsplashAuthor?) = edit {
-        if (author == null) {
-            it.remove(UNSPLASH_USERNAME)
-            it.remove(UNSPLASH_LINK)
+    suspend fun setPhotoCredit(credit: PhotoCredit?) = edit {
+        // Left by the Unsplash wallpapers of the first versions.
+        it.remove(LEGACY_UNSPLASH_USERNAME)
+        it.remove(LEGACY_UNSPLASH_LINK)
+        if (credit == null) {
+            it.remove(PHOTO_CREDIT_TEXT)
+            it.remove(PHOTO_CREDIT_LINK)
         } else {
-            it[UNSPLASH_USERNAME] = author.username
-            it[UNSPLASH_LINK] = author.link
+            it[PHOTO_CREDIT_TEXT] = credit.text
+            it[PHOTO_CREDIT_LINK] = credit.link
         }
     }
 
@@ -65,7 +67,9 @@ class SettingsStore(private val context: Context) {
         val USE_24_HOUR_TIME_FORMAT: Preferences.Key<Boolean> = booleanPreferencesKey("use_24_hour_time_format")
         val APP_HIGHLIGHT_ANIMATION_ENABLED = booleanPreferencesKey("app_highlight_animation_enabled")
         val GRADIENT_UUID = stringPreferencesKey("gradient_uuid")
-        val UNSPLASH_USERNAME = stringPreferencesKey("unsplash_author_username")
-        val UNSPLASH_LINK = stringPreferencesKey("unsplash_author_link")
+        val PHOTO_CREDIT_TEXT = stringPreferencesKey("photo_credit_text")
+        val PHOTO_CREDIT_LINK = stringPreferencesKey("photo_credit_link")
+        val LEGACY_UNSPLASH_USERNAME = stringPreferencesKey("unsplash_author_username")
+        val LEGACY_UNSPLASH_LINK = stringPreferencesKey("unsplash_author_link")
     }
 }

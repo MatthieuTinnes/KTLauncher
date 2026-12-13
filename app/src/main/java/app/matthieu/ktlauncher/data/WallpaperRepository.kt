@@ -11,9 +11,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import app.matthieu.ktlauncher.data.local.SettingsStore
-import app.matthieu.ktlauncher.data.local.UnsplashAuthor
-import app.matthieu.ktlauncher.data.remote.Photo
-import app.matthieu.ktlauncher.data.remote.UnsplashClient
+import app.matthieu.ktlauncher.data.remote.BingClient
+import app.matthieu.ktlauncher.data.remote.CommonsPhoto
+import app.matthieu.ktlauncher.data.remote.Http
+import app.matthieu.ktlauncher.data.remote.OnlinePhoto
+import app.matthieu.ktlauncher.data.remote.WikimediaClient
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,18 +24,22 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 
 /**
  * The launcher's own wallpaper: `WallpaperManager` is missing on some Android TV devices, so the
  * image is kept in the app's files and drawn behind the home screen. Without one, the selected
- * gradient is drawn instead. Port of FLauncher's WallpaperService.
+ * gradient is drawn instead. Port of FLauncher's WallpaperService, with Bing and Wikimedia Commons
+ * in place of Unsplash: neither needs an API key.
  */
 class WallpaperRepository(
     context: Context,
     private val settings: SettingsStore,
-    private val unsplash: UnsplashClient,
+    private val http: Http,
+    private val bing: BingClient,
+    private val wikimedia: WikimediaClient,
 ) {
     private val context = context.applicationContext
     private val file = File(this.context.filesDir, "wallpaper")
@@ -41,8 +48,6 @@ class WallpaperRepository(
 
     /** The wallpaper image, or null when the gradient is shown. */
     val wallpaper: StateFlow<Bitmap?> = _wallpaper.asStateFlow()
-
-    val unsplashEnabled: Boolean get() = unsplash.enabled
 
     suspend fun load() {
         _wallpaper.value = withContext(Dispatchers.IO) { if (file.exists()) decode(file) else null }
@@ -55,28 +60,36 @@ class WallpaperRepository(
                 ?: throw IOException("Cannot read $uri")
         }
         store(bytes)
-        settings.setUnsplashAuthor(null)
+        settings.setPhotoCredit(null)
     }
 
-    suspend fun randomFromUnsplash(query: String) = setFromUnsplash(unsplash.randomPhoto(query))
+    /** One of Bing's pictures of the last days, captioned in the language of the device. */
+    suspend fun randomFromBing() = setFromOnline(bing.randomPhoto(Locale.getDefault().toLanguageTag(), screenSize().first))
 
-    suspend fun searchFromUnsplash(query: String): List<Photo> = unsplash.searchPhotos(query)
+    /** One of Wikimedia Commons' pictures of the day. */
+    suspend fun randomPictureOfTheDay() = setFromOnline(wikimedia.randomPictureOfTheDay(screenSize().first))
 
-    suspend fun thumbnail(photo: Photo): Bitmap? = withContext(Dispatchers.IO) {
-        val bytes = unsplash.downloadThumbnail(photo)
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+    /** A featured picture of Wikimedia Commons about the topic (an English search). */
+    suspend fun randomFromCommons(topic: String) = setFromOnline(wikimedia.randomPhoto(topic, screenSize().first))
+
+    suspend fun searchCommons(query: String): List<CommonsPhoto> = wikimedia.search(query)
+
+    suspend fun thumbnail(photo: CommonsPhoto): Bitmap? {
+        val bytes = http.getBytes(photo.thumbnailUrl.toHttpUrl())
+        return withContext(Dispatchers.Default) { BitmapFactory.decodeByteArray(bytes, 0, bytes.size) }
     }
 
-    suspend fun setFromUnsplash(photo: Photo) {
-        val (width, height) = screenSize()
-        store(unsplash.downloadPhoto(photo, width, height))
-        settings.setUnsplashAuthor(UnsplashAuthor(photo.username, photo.userLink))
+    suspend fun setFromCommons(photo: CommonsPhoto) = setFromOnline(wikimedia.photo(photo, screenSize().first))
+
+    private suspend fun setFromOnline(photo: OnlinePhoto) {
+        store(http.getBytes(photo.imageUrl.toHttpUrl()))
+        settings.setPhotoCredit(photo.credit)
     }
 
     suspend fun setGradient(gradient: LauncherGradient) {
         withContext(Dispatchers.IO) { file.delete() }
         _wallpaper.value = null
-        settings.setUnsplashAuthor(null)
+        settings.setPhotoCredit(null)
         settings.setGradientUuid(gradient.uuid)
     }
 

@@ -17,13 +17,6 @@ android {
         versionCode = providers.gradleProperty("VERSION_CODE").get().toInt()
         versionName = providers.gradleProperty("VERSION_NAME").get()
 
-        // Unsplash wallpapers are only offered when an access key is provided at build time,
-        // through the UNSPLASH_ACCESS_KEY environment variable or the unsplashAccessKey property.
-        val unsplashAccessKey = providers.environmentVariable("UNSPLASH_ACCESS_KEY")
-            .orElse(providers.gradleProperty("unsplashAccessKey"))
-            .getOrElse("")
-        buildConfigField("String", "UNSPLASH_ACCESS_KEY", "\"$unsplashAccessKey\"")
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
