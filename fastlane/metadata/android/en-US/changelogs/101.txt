@@ -1,0 +1,5 @@
+Features
+- Port FLauncher to Kotlin and Jetpack Compose
+- Change logo and wallpaper source
+Other
+- Add screenshots
