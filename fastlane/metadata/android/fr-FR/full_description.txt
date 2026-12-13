@@ -1,0 +1,20 @@
+KTLauncher est un écran d’accueil alternatif et open source pour Android TV, portage natif en Kotlin de FLauncher.
+
+Ni publicité, ni compte, ni traceur : le launcher ne se connecte à Internet que pour choisir un fond d’écran Unsplash.
+
+CATÉGORIES
+Rangez vos applications par catégories, affichées en ligne horizontale ou en grille. Choisissez la hauteur de ligne ou le nombre de colonnes, triez chaque catégorie par ordre alphabétique ou à la main, et réorganisez les catégories elles-mêmes. Au premier lancement, les applications TV et les applications pour téléphone ont chacune leur catégorie.
+
+VOS APPLICATIONS
+Les applications TV comme celles conçues pour téléphone (installées manuellement) sont prises en charge. Maintenez le bouton OK sur une application pour l’ouvrir, la déplacer dans sa catégorie, la masquer, la retirer d’une catégorie, afficher ses infos système ou la désinstaller. Les applications masquées restent accessibles depuis les paramètres.
+
+FONDS D’ÉCRAN
+Choisissez un dégradé, une image de votre appareil (un explorateur de fichiers est nécessaire) ou une photo Unsplash lorsque la version inclut une clé d’accès Unsplash.
+
+ET AUSSI
+Horloge au format 12 ou 24 heures, animation de l’application sélectionnée, accès rapide aux paramètres Android. Retour sur l’écran d’accueil lance l’économiseur d’écran lorsque KTLauncher est l’application d’accueil. Anglais et français.
+
+DÉFINIR COMME LAUNCHER PAR DÉFAUT
+Réaffectez le bouton Accueil de la télécommande avec une application comme Button Mapper, ou désactivez le launcher d’origine avec adb (à vos risques) : voir la page du projet.
+
+KTLauncher est basé sur FLauncher d’Étienne Fesser. Logiciel libre et open source, sous licence GNU GPL v3.

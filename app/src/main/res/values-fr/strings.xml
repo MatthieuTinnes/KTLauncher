@@ -1,0 +1,78 @@
+<resources>
+    <!-- Accueil -->
+    <string name="loading">Chargement…</string>
+    <string name="settings">Paramètres</string>
+    <string name="category_empty">Cette catégorie est vide.</string>
+
+    <!-- Panneau d’application -->
+    <string name="open">Ouvrir</string>
+    <string name="reorder">Déplacer</string>
+    <string name="hide">Masquer</string>
+    <string name="unhide">Afficher</string>
+    <string name="remove_from">Retirer de %1$s</string>
+    <string name="app_info">Infos sur l’appli</string>
+    <string name="uninstall">Désinstaller</string>
+    <string name="add_to_category">Ajouter à une catégorie</string>
+
+    <!-- Paramètres -->
+    <string name="applications">Applications</string>
+    <string name="categories">Catégories</string>
+    <string name="wallpaper">Fond d’écran</string>
+    <string name="android_settings">Paramètres Android</string>
+    <string name="use_24_hour_format">Format 24 heures</string>
+    <string name="highlight_animation">Animation de la carte sélectionnée</string>
+    <string name="about">À propos de KTLauncher</string>
+
+    <!-- Applications -->
+    <string name="tv_applications">Applications TV</string>
+    <string name="non_tv_applications">Applications non TV</string>
+    <string name="hidden_applications">Applications masquées</string>
+
+    <!-- Catégories -->
+    <string name="add_category">Ajouter une catégorie</string>
+    <string name="rename_category">Renommer la catégorie</string>
+    <string name="name">Nom</string>
+    <string name="must_not_be_empty">Ne doit pas être vide</string>
+    <string name="add_to">Ajouter à…</string>
+    <string name="no_category_left">Cette application est déjà dans toutes les catégories.</string>
+    <string name="move_up">Monter</string>
+    <string name="move_down">Descendre</string>
+    <string name="sort">Tri</string>
+    <string name="sort_alphabetical">Alphabétique</string>
+    <string name="sort_manual">Manuel</string>
+    <string name="type">Type</string>
+    <string name="type_row">Ligne</string>
+    <string name="type_grid">Grille</string>
+    <string name="columns_count">Nombre de colonnes</string>
+    <string name="row_height">Hauteur de ligne</string>
+    <string name="edit">Modifier</string>
+    <string name="delete">Supprimer</string>
+
+    <!-- Fond d’écran -->
+    <string name="unsplash">Unsplash</string>
+    <string name="gradient">Dégradé</string>
+    <string name="custom">Personnalisé</string>
+    <string name="no_file_explorer">Installez un explorateur de fichiers pour choisir une image.</string>
+    <string name="wallpaper_error">Impossible d’appliquer le fond d’écran.</string>
+    <string name="photo_by">Photo de %1$s sur Unsplash</string>
+    <string name="random">Aléatoire</string>
+    <string name="search">Rechercher</string>
+    <string name="unsplash_error">Impossible de joindre Unsplash.</string>
+    <string name="unsplash_landscape">Paysage</string>
+    <string name="unsplash_abstract">Abstrait</string>
+    <string name="unsplash_minimal">Minimaliste</string>
+    <string name="unsplash_texture">Texture</string>
+    <string name="unsplash_architecture">Architecture</string>
+    <string name="unsplash_plant">Plante</string>
+    <string name="unsplash_technology">Technologie</string>
+    <string name="unsplash_animal">Animal</string>
+    <string name="unsplash_colorful">Coloré</string>
+    <string name="unsplash_space">Espace</string>
+
+    <!-- À propos -->
+    <string name="version">Version %1$s (%2$d)</string>
+    <string name="about_description">KTLauncher est un launcher alternatif et open source pour Android TV, portage en Kotlin de FLauncher.\nCode source disponible sur %1$s.</string>
+    <string name="about_credits">Basé sur FLauncher d’Étienne Fesser. Logo de Katie @fureturoe, design de @FXCostanzo.</string>
+    <string name="about_legalese">© 2021 Étienne Fesser · © 2026 contributeurs de KTLauncher\nSous licence GNU GPL v3.</string>
+    <string name="close">Fermer</string>
+</resources>
