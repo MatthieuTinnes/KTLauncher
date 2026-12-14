@@ -30,6 +30,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +50,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -115,6 +117,7 @@ fun LauncherScreen() {
         ) {
             TopBar(
                 use24HourTimeFormat = settings.use24HourTimeFormat,
+                onOpenQuickSettings = { launcher.openQuickSettings() },
                 onOpenSettings = { settingsRoute = SettingsRoute.Main },
             )
             if (!appsState.initialized) {
@@ -166,7 +169,7 @@ private val PivotBringIntoViewSpec = object : BringIntoViewSpec {
 }
 
 @Composable
-private fun TopBar(use24HourTimeFormat: Boolean, onOpenSettings: () -> Unit) {
+private fun TopBar(use24HourTimeFormat: Boolean, onOpenQuickSettings: () -> Unit, onOpenSettings: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -174,19 +177,26 @@ private fun TopBar(use24HourTimeFormat: Boolean, onOpenSettings: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Spacer(Modifier.weight(1f))
-        FocusableSurface(onClick = onOpenSettings, shape = CircleShape) {
-            Icon(
-                Icons.Outlined.Settings,
-                contentDescription = stringResource(R.string.settings),
-                tint = Color.White,
-                modifier = Modifier
-                    .padding(4.dp)
-                    .shadow(0.dp)
-                    .size(24.dp),
-            )
-        }
+        TopBarButton(Icons.Outlined.Tune, stringResource(R.string.quick_settings), onOpenQuickSettings)
+        Spacer(Modifier.width(8.dp))
+        TopBarButton(Icons.Outlined.Settings, stringResource(R.string.settings), onOpenSettings)
         Spacer(Modifier.width(16.dp))
         Clock(use24HourTimeFormat)
+    }
+}
+
+@Composable
+private fun TopBarButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit) {
+    FocusableSurface(onClick = onClick, shape = CircleShape) {
+        Icon(
+            icon,
+            contentDescription = contentDescription,
+            tint = Color.White,
+            modifier = Modifier
+                .padding(4.dp)
+                .shadow(0.dp)
+                .size(24.dp),
+        )
     }
 }
 
