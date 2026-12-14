@@ -59,6 +59,8 @@ import app.matthieu.ktlauncher.data.Gradients
 import app.matthieu.ktlauncher.data.model.CategoryType
 import app.matthieu.ktlauncher.ui.LocalLauncher
 import app.matthieu.ktlauncher.ui.components.FocusableSurface
+import app.matthieu.ktlauncher.ui.components.keepFocus
+import app.matthieu.ktlauncher.ui.components.rememberListFocusMemory
 import app.matthieu.ktlauncher.ui.settings.SettingsPanel
 import app.matthieu.ktlauncher.ui.settings.SettingsRoute
 import app.matthieu.ktlauncher.ui.theme.brush
@@ -99,7 +101,18 @@ fun LauncherScreen() {
             )
         }
 
-        Column(Modifier.fillMaxSize()) {
+        // Hiding an app, or removing it from its category, removes its card, which had the focus:
+        // give the focus to the card that takes its place, else to the first one.
+        val firstFocus = remember { FocusRequester() }
+        val focusMemory = rememberListFocusMemory { group ->
+            appsState.categoriesWithApps.firstOrNull { it.category.id == group }
+                ?.let { item -> item.applications.map { cardKey(item.category.id, it.packageName) } }
+        }
+        Column(
+            Modifier
+                .fillMaxSize()
+                .keepFocus(focusMemory, fallback = { firstFocus.requestFocus() }),
+        ) {
             TopBar(
                 use24HourTimeFormat = settings.use24HourTimeFormat,
                 onOpenSettings = { settingsRoute = SettingsRoute.Main },
@@ -107,7 +120,6 @@ fun LauncherScreen() {
             if (!appsState.initialized) {
                 Loading()
             } else {
-                val firstFocus = remember { FocusRequester() }
                 LaunchedEffect(Unit) {
                     withFrameNanos { }
                     runCatching { firstFocus.requestFocus() }
@@ -123,10 +135,10 @@ fun LauncherScreen() {
                             val openCategories = { settingsRoute = SettingsRoute.Categories }
                             when (item.category.type) {
                                 CategoryType.ROW ->
-                                    CategoryRow(item, settings.appHighlightAnimationEnabled, openCategories, focus)
+                                    CategoryRow(item, settings.appHighlightAnimationEnabled, openCategories, focus, focusMemory)
 
                                 CategoryType.GRID ->
-                                    CategoryGrid(item, settings.appHighlightAnimationEnabled, openCategories, focus)
+                                    CategoryGrid(item, settings.appHighlightAnimationEnabled, openCategories, focus, focusMemory)
                             }
                         }
                     }

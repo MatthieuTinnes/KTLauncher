@@ -45,6 +45,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,6 +71,9 @@ import app.matthieu.ktlauncher.data.model.Category
 import app.matthieu.ktlauncher.ui.LocalLauncher
 import app.matthieu.ktlauncher.ui.dialogs.ApplicationInfoPanel
 import app.matthieu.ktlauncher.ui.theme.Swatch
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private val CardShape = RoundedCornerShape(8.dp)
 
@@ -96,6 +100,9 @@ fun AppCard(
     var showPanel by remember { mutableStateOf(false) }
     // A validation key went down on this card: its release (or holding it) is ours.
     var keyDown by remember { mutableStateOf(false) }
+    // Opens the panel once the key has been held long enough, whether the remote repeats it or not.
+    var longPressJob by remember { mutableStateOf<Job?>(null) }
+    val scope = rememberCoroutineScope()
     val bringIntoView = remember { BringIntoViewRequester() }
     val ownFocusRequester = remember { FocusRequester() }
     val requester = focusRequester ?: ownFocusRequester
@@ -114,6 +121,14 @@ fun AppCard(
     fun endMove() {
         moving = false
         onMoveEnd()
+    }
+
+    fun onLongPress() {
+        longPressJob?.cancel()
+        longPressJob = null
+        if (!keyDown) return
+        keyDown = false
+        if (!moving) showPanel = true
     }
 
     Box(
@@ -135,17 +150,26 @@ fun AppCard(
                             KeyEvent.ACTION_DOWN -> {
                                 if (native.repeatCount == 0) {
                                     keyDown = true
+                                    longPressJob?.cancel()
+                                    longPressJob = scope.launch {
+                                        delay(LONG_PRESS_MILLIS)
+                                        onLongPress()
+                                    }
                                 } else if (keyDown &&
                                     (native.isLongPress || native.eventTime - native.downTime >= LONG_PRESS_MILLIS)
                                 ) {
-                                    keyDown = false
-                                    if (!moving) showPanel = true
+                                    onLongPress()
                                 }
                             }
 
-                            KeyEvent.ACTION_UP -> if (keyDown) {
+                            KeyEvent.ACTION_UP -> {
+                                longPressJob?.cancel()
+                                longPressJob = null
+                                // A canceled release (the key went to another window) is no click.
+                                if (keyDown && !native.isCanceled) {
+                                    if (moving) endMove() else launcher.launchApp(app)
+                                }
                                 keyDown = false
-                                if (moving) endMove() else launcher.launchApp(app)
                             }
                         }
                         true
@@ -181,9 +205,11 @@ fun AppCard(
                     .fillMaxSize()
                     .background(Color.Black.copy(alpha = dim)),
             )
+            // Inside the clipped card: the card's shape cuts the border too, so no bit of the
+            // banner can show past its rounded corners (a light rim on white banners).
+            if (focused && highlightAnimation) HighlightBorder() else if (focused) StaticBorder()
             if (moving) MoveArrows()
         }
-        if (focused && highlightAnimation) HighlightBorder() else if (focused) StaticBorder()
     }
 
     if (showPanel) {
@@ -265,14 +291,17 @@ private fun BoxScope.StaticBorder() {
     Box(Modifier.matchParentSize().drawWithContent { drawBorder(Color.White) })
 }
 
+/**
+ * A 3 dp border along the edge of the card, drawn in the card clipped to [CardShape]: the stroke
+ * follows the card's own outline, its outer half is cut by the clip, so its outer edge is exactly
+ * the card's rounded edge.
+ */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBorder(color: Color) {
     val width = 3.dp.toPx()
     drawRoundRect(
         color = color,
-        topLeft = androidx.compose.ui.geometry.Offset(width / 2, width / 2),
-        size = androidx.compose.ui.geometry.Size(size.width - width, size.height - width),
         cornerRadius = CornerRadius(8.dp.toPx()),
-        style = Stroke(width),
+        style = Stroke(width * 2),
     )
 }
 
