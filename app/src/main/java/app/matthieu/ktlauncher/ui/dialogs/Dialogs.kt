@@ -56,6 +56,7 @@ import app.matthieu.ktlauncher.R
 import app.matthieu.ktlauncher.data.model.App
 import app.matthieu.ktlauncher.ui.LocalLauncher
 import app.matthieu.ktlauncher.ui.components.FocusableSurface
+import app.matthieu.ktlauncher.ui.components.ignoreKeysHeldBeforeShowing
 import app.matthieu.ktlauncher.ui.components.rememberInitialFocus
 import app.matthieu.ktlauncher.ui.theme.Swatch
 
@@ -64,7 +65,12 @@ const val SOURCE_URL = "https://github.com/MatthieuTinnes/KTLauncher"
 @Composable
 private fun DialogCard(onDismiss: () -> Unit, content: @Composable () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
-        Surface(shape = RoundedCornerShape(8.dp), color = Swatch.S400, contentColor = Color.White) {
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = Swatch.S400,
+            contentColor = Color.White,
+            modifier = Modifier.ignoreKeysHeldBeforeShowing(),
+        ) {
             content()
         }
     }

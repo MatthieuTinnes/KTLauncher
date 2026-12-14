@@ -36,6 +36,7 @@ import app.matthieu.ktlauncher.R
 import app.matthieu.ktlauncher.data.model.CategoryWithApps
 import app.matthieu.ktlauncher.ui.LocalLauncher
 import app.matthieu.ktlauncher.ui.components.FocusableSurface
+import app.matthieu.ktlauncher.ui.components.ListFocusMemory
 import app.matthieu.ktlauncher.ui.theme.Swatch
 import app.matthieu.ktlauncher.ui.theme.overWallpaper
 
@@ -57,6 +58,7 @@ fun CategoryRow(
     highlightAnimation: Boolean,
     onOpenCategories: () -> Unit,
     firstFocus: FocusRequester?,
+    focusMemory: ListFocusMemory? = null,
 ) {
     val launcher = LocalLauncher.current
     val (category, apps) = categoryWithApps
@@ -88,7 +90,8 @@ fun CategoryRow(
                     modifier = Modifier
                         .fillMaxHeight()
                         .aspectRatio(16f / 9f, matchHeightConstraintsFirst = true)
-                        .keepInRow(isFirst = index == 0, isLast = index == apps.lastIndex),
+                        .keepInRow(isFirst = index == 0, isLast = index == apps.lastIndex)
+                        .rememberFocus(focusMemory, category.id, index, app.packageName),
                 )
             }
         }
@@ -102,6 +105,7 @@ fun CategoryGrid(
     highlightAnimation: Boolean,
     onOpenCategories: () -> Unit,
     firstFocus: FocusRequester?,
+    focusMemory: ListFocusMemory? = null,
 ) {
     val launcher = LocalLauncher.current
     val (category, apps) = categoryWithApps
@@ -131,10 +135,12 @@ fun CategoryGrid(
                             },
                             onMoveEnd = { launcher.saveOrderInCategory(category) },
                             focusRequester = if (index == 0) firstFocus else null,
-                            modifier = Modifier.keepInRow(
-                                isFirst = index % columns == 0,
-                                isLast = index % columns == columns - 1 || index == apps.lastIndex,
-                            ),
+                            modifier = Modifier
+                                .keepInRow(
+                                    isFirst = index % columns == 0,
+                                    isLast = index % columns == columns - 1 || index == apps.lastIndex,
+                                )
+                                .rememberFocus(focusMemory, category.id, index, app.packageName),
                         )
                     }
                 }
@@ -166,6 +172,18 @@ private fun Modifier.keepInRow(isFirst: Boolean, isLast: Boolean) = focusPropert
     if (isFirst) left = FocusRequester.Cancel
     if (isLast) right = FocusRequester.Cancel
 }
+
+/** Key of the card of an app in a category, for the [ListFocusMemory] of the home. */
+fun cardKey(categoryId: Long, packageName: String): String = "$categoryId/$packageName"
+
+private fun Modifier.rememberFocus(memory: ListFocusMemory?, categoryId: Long, index: Int, packageName: String) =
+    if (memory == null) {
+        this
+    } else {
+        this
+            .then(memory.track(categoryId, index))
+            .focusRequester(memory.requester(cardKey(categoryId, packageName)))
+    }
 
 @Composable
 private fun EmptyCategory(onOpenCategories: () -> Unit, firstFocus: FocusRequester?) {

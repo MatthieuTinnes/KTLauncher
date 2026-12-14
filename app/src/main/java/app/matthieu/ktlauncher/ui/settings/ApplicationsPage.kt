@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
@@ -51,6 +51,8 @@ import app.matthieu.ktlauncher.data.model.App
 import app.matthieu.ktlauncher.ui.LocalLauncher
 import app.matthieu.ktlauncher.ui.components.PanelDivider
 import app.matthieu.ktlauncher.ui.components.PanelIconButton
+import app.matthieu.ktlauncher.ui.components.RestoreFocusWith
+import app.matthieu.ktlauncher.ui.components.rememberListFocusMemory
 import app.matthieu.ktlauncher.ui.components.rememberInitialFocus
 import app.matthieu.ktlauncher.ui.dialogs.AddToCategoryDialog
 import app.matthieu.ktlauncher.ui.dialogs.ApplicationInfoPanel
@@ -79,6 +81,9 @@ fun ApplicationsPage() {
     }
     var infoApp by remember { mutableStateOf<App?>(null) }
     var addApp by remember { mutableStateOf<App?>(null) }
+    // Hiding (or unhiding) an app removes its entry, which had the focus: give it to the next one.
+    val focusMemory = rememberListFocusMemory { group -> if (group == tab) apps.map { it.packageName } else null }
+    RestoreFocusWith(focusMemory)
 
     Column {
         Text(
@@ -100,8 +105,14 @@ fun ApplicationsPage() {
         }
         Spacer(Modifier.height(8.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            items(apps, key = { it.packageName }) { app ->
-                AppListEntry(app, onAdd = { addApp = app }, onInfo = { infoApp = app })
+            itemsIndexed(apps, key = { _, app -> app.packageName }) { index, app ->
+                AppListEntry(
+                    app,
+                    onAdd = { addApp = app },
+                    onInfo = { infoApp = app },
+                    modifier = focusMemory.track(tab, index),
+                    infoModifier = Modifier.focusRequester(focusMemory.requester(app.packageName)),
+                )
             }
         }
     }
@@ -111,9 +122,15 @@ fun ApplicationsPage() {
 }
 
 @Composable
-private fun AppListEntry(app: App, onAdd: () -> Unit, onInfo: () -> Unit) {
+private fun AppListEntry(
+    app: App,
+    onAdd: () -> Unit,
+    onInfo: () -> Unit,
+    modifier: Modifier = Modifier,
+    infoModifier: Modifier = Modifier,
+) {
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .background(Swatch.S300, RoundedCornerShape(4.dp))
             .padding(horizontal = 8.dp, vertical = 4.dp),
@@ -131,6 +148,6 @@ private fun AppListEntry(app: App, onAdd: () -> Unit, onInfo: () -> Unit) {
         if (!app.hidden) {
             PanelIconButton(Icons.Outlined.AddBox, stringResource(R.string.add_to_category), onClick = onAdd)
         }
-        PanelIconButton(Icons.Outlined.Info, stringResource(R.string.app_info), onClick = onInfo)
+        PanelIconButton(Icons.Outlined.Info, stringResource(R.string.app_info), onClick = onInfo, modifier = infoModifier)
     }
 }

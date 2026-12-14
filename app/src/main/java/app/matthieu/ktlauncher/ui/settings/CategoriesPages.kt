@@ -63,6 +63,9 @@ fun CategoriesPage(navigator: SettingsNavigator) {
     val appsState by launcher.appsState.collectAsStateWithLifecycle()
     val categories = appsState.categoriesWithApps.map { it.category }
     var adding by remember { mutableStateOf(false) }
+    // Requested once for the page: a requester remembered by "the first entry" would take the focus
+    // back each time another category is moved to the top.
+    val initialFocus = rememberInitialFocus()
 
     Column {
         PanelTitle(stringResource(R.string.categories))
@@ -98,7 +101,7 @@ fun CategoriesPage(navigator: SettingsNavigator) {
                         Icons.Default.Settings,
                         category.name,
                         onClick = { navigator.push(SettingsRoute.Category(category.id)) },
-                        modifier = if (index == 0) Modifier.focusRequester(rememberInitialFocus()) else Modifier,
+                        modifier = if (index == 0) Modifier.focusRequester(initialFocus) else Modifier,
                     )
                 }
             }
@@ -108,7 +111,7 @@ fun CategoriesPage(navigator: SettingsNavigator) {
             Icons.Default.Add,
             stringResource(R.string.add_category),
             onClick = { adding = true },
-            modifier = if (categories.isEmpty()) Modifier.focusRequester(rememberInitialFocus()) else Modifier,
+            modifier = if (categories.isEmpty()) Modifier.focusRequester(initialFocus) else Modifier,
         )
     }
 
