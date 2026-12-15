@@ -10,6 +10,8 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- Opens the system panel (Google TV quick settings) from the top bar. -->
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
 
     <!-- Package visibility (Android 11+): the launcher lists every launchable activity
          and checks that a file picker is available for custom wallpapers. -->

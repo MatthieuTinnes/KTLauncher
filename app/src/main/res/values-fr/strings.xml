@@ -2,6 +2,7 @@
     <!-- Accueil -->
     <string name="loading">Chargement…</string>
     <string name="settings">Paramètres</string>
+    <string name="quick_settings">Réglages rapides</string>
     <string name="category_empty">Cette catégorie est vide.</string>
 
     <!-- Panneau d’application -->

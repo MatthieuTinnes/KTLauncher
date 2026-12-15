@@ -47,6 +47,7 @@ class LauncherViewModel(private val container: AppContainer) : ViewModel() {
     fun openAppInfo(app: App) = system.openAppInfo(app.packageName)
     fun uninstallApp(app: App) = system.uninstallApp(app.packageName)
     fun openAndroidSettings() = system.openSettings()
+    fun openQuickSettings() = system.openQuickSettings()
     fun isDefaultLauncher() = system.isDefaultLauncher()
     fun startAmbientMode() = system.startAmbientMode()
     fun isImagePickerAvailable() = system.isGetContentAvailable()

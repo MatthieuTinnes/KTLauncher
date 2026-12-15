@@ -78,6 +78,29 @@ class SystemApps(context: Context) : AppsSource {
 
     fun openSettings(): Boolean = start(Intent(Settings.ACTION_SETTINGS))
 
+    /**
+     * Opens the system side panel: the Google TV dashboard (quick settings and notifications), or
+     * the notifications panel on Android TV. The panel's own activities need a system permission,
+     * so it goes through the status bar service, as `cmd statusbar expand-notifications` does:
+     * SystemUI then opens whichever panel the device has.
+     */
+    fun openQuickSettings(): Boolean {
+        try {
+            @Suppress("WrongConstant") // "statusbar" is hidden, its manager is StatusBarManager.
+            val statusBar = context.getSystemService("statusbar")
+            if (statusBar != null) {
+                statusBar.javaClass.getMethod("expandNotificationsPanel").invoke(statusBar)
+                return true
+            }
+        } catch (e: ReflectiveOperationException) {
+            Log.w(TAG, "Cannot expand the notifications panel", e)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Not allowed to expand the notifications panel", e)
+        }
+        // Older Android TV versions open their panel with a public intent.
+        return start(Intent("com.android.tv.action.OPEN_NOTIFICATIONS_PANEL"))
+    }
+
     fun openAppInfo(packageName: String): Boolean =
         start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(Uri.fromParts("package", packageName, null)))
 
