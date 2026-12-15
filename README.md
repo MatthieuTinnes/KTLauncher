@@ -10,6 +10,10 @@ Get it from <a href="https://github.com/MatthieuTinnes/KTLauncher/releases">Rele
 </p>
 
 <p align="center">
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/MatthieuTinnes/KTLauncher"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" height="60" alt="Get it on Obtainium" /></a>
+</p>
+
+<p align="center">
   <img src="fastlane/metadata/android/en-US/images/tvScreenshots/1.png" width="49%" alt="Home screen: app banners in categories, shown as rows and as a grid" />
   <img src="fastlane/metadata/android/en-US/images/tvScreenshots/2.png" width="49%" alt="Settings of a category: name, sort, type and number of columns" />
   <img src="fastlane/metadata/android/en-US/images/tvScreenshots/3.png" width="49%" alt="App panel: open, reorder, hide, remove from the category, app info, uninstall" />
