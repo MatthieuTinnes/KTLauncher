@@ -135,12 +135,6 @@ fun AppCard(
         modifier
             .zIndex(if (focused) 1f else 0f)
             .bringIntoViewRequester(bringIntoView)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .shadow(if (focused) 16.dp else 0.dp, CardShape, clip = false)
-            .background(Swatch.S300, CardShape)
             .focusRequester(requester)
             .onPreviewKeyEvent { event ->
                 val native = event.nativeKeyEvent
@@ -194,9 +188,18 @@ fun AppCard(
                 onLongClick = { if (!moving) showPanel = true },
             ),
     ) {
+        // The zoom is on a child of the focusable box, not on the box itself: the lists scroll to
+        // the bounds of the focused element, which would otherwise change during the animation and
+        // make the whole screen shake at each move.
         Box(
             Modifier
                 .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .shadow(if (focused) 16.dp else 0.dp, CardShape, clip = false)
+                .background(Swatch.S300, CardShape)
                 .clipToCard(),
         ) {
             CardContent(app)

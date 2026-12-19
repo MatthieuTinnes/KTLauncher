@@ -160,7 +160,7 @@ fun LauncherScreen() {
  * `EnsureVisible(alignment: 0.1)` did, instead of the minimal scroll of Compose.
  */
 @OptIn(ExperimentalFoundationApi::class)
-private val PivotBringIntoViewSpec = object : BringIntoViewSpec {
+internal val PivotBringIntoViewSpec = object : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val target = containerSize * 0.1f
         // Too big to fit after the pivot: show its start.
