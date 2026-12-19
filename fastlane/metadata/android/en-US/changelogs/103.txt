@@ -1,0 +1,5 @@
+Fixes
+- Stop the home from shaking when moving between apps
+Other
+- Add Obtainium badge to readme
+- Add Obtainium badge to readme
